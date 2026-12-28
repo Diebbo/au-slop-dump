@@ -1,5 +1,6 @@
 import { readdir, realpath, stat } from 'node:fs/promises';
 import { join, sep } from 'node:path';
+import { rawOnGitHub, STATIC, to } from '../site.ts';
 
 export type Entry = {
 	name: string;
@@ -20,6 +21,24 @@ export interface Materials {
 
 const encodePath = (...parts: string[]) =>
 	parts.filter(Boolean).join('/').split('/').map(encodeURIComponent).join('/');
+
+// Only these open in the browser. Everything else, HTML and SVG included, is a download, because it
+// would otherwise run scripts on this origin.
+export const INLINE: Record<string, string> = {
+	pdf: 'application/pdf',
+	png: 'image/png',
+	jpg: 'image/jpeg',
+	jpeg: 'image/jpeg',
+	gif: 'image/gif',
+	webp: 'image/webp',
+	txt: 'text/plain; charset=utf-8',
+	md: 'text/plain; charset=utf-8'
+};
+export const extension = (path: string) => path.split('.').at(-1)!.toLowerCase();
+
+// GitHub Pages cannot be told to offer a file as a download, so there the rest stays on GitHub.
+const rawUrl = (path: string) =>
+	STATIC && !(extension(path) in INLINE) ? rawOnGitHub(path) : to(`/raw/${path}`);
 
 export const isClean = (path: string) =>
 	path === '' || path.split('/').every((p) => p !== '' && !p.startsWith('.') && !/[\\\0]/.test(p));
@@ -59,7 +78,7 @@ export function localMaterials(root: string): Materials {
 			kind: dir ? 'dir' : 'file',
 			size: dir ? null : formatSize(s.size),
 			time: s.mtime.toISOString(),
-			href: dir ? null : `/raw/${encodePath(course, path)}`
+			href: dir ? null : rawUrl(encodePath(course, path))
 		};
 	}
 

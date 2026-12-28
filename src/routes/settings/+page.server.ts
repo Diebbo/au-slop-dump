@@ -5,6 +5,8 @@ import { cookieOptions, saveSorting, YEAR } from '#lib/server/cookies.ts';
 import { SESSION_COOKIE } from '#lib/server/session.ts';
 import type { Actions, PageServerLoad } from './$types';
 
+export const prerender = false; // needs an account, so it is not in the GitHub Pages copy
+
 export const load: PageServerLoad = () => ({
 	degrees: DEGREES.map(({ id, name }) => ({ id, name }))
 });

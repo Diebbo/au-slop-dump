@@ -13,6 +13,7 @@
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
+		"build:pages": "vite build --mode pages",
 		"start": "BODY_SIZE_LIMIT=${BODY_SIZE_LIMIT:-12M} node --env-file-if-exists=.env build",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"test": "vitest run",
@@ -21,6 +22,7 @@
 	"devDependencies": {
 		"@fontsource-variable/overpass": "^6.0.1",
 		"@sveltejs/adapter-node": "^6.0.8",
+		"@sveltejs/adapter-static": "^4.0.2",
 		"@sveltejs/kit": "^3.7.0",
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
 		"@types/node": "^22.20.8",

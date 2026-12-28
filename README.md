@@ -65,7 +65,18 @@ does not need the website to be online.
 
 ## Put the website online
 
-It needs a Node server. Sign-in and posting go through a
+### Read-only, on GitHub Pages
+
+[A workflow](.github/workflows/pages.yml) publishes a copy with the courses, the material, the ranking and
+every entry. It is rebuilt after each push to `main` and after each run of the labelling Action, so new
+votes usually show up within half an hour. GitHub Pages cannot sign anyone in, so voting happens on the pull
+request and there is no card swiping. Turn it on once under Settings, Pages, Source: GitHub Actions.
+
+`npm run build:pages` makes the same copy in `build-pages`. It needs `GITHUB_TOKEN` to read the entries.
+
+### Complete, on a server
+
+This needs Node. Sign-in and posting go through a
 [GitHub App](https://github.com/settings/apps/new), so that people grant access to this repository only:
 
 - Callback URL: `https://your-site/auth/callback`. Webhook: off.

@@ -5,6 +5,8 @@ import { explain, hub } from '#lib/server/app.ts';
 import { isClean } from '#lib/server/materials.ts';
 import type { Actions, PageServerLoad } from './$types';
 
+export const prerender = false; // needs an account, so it is not in the GitHub Pages copy
+
 const MAX_FILES = 20;
 const MAX_BYTES = 10_000_000; // `npm start` accepts request bodies slightly larger than this
 

@@ -4,11 +4,12 @@
 	import Bin from '#lib/components/Bin.svelte';
 	import DailyPrompt from '#lib/components/DailyPrompt.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import { STATIC, to, voteUrl } from '#lib/site.ts';
 
 	let { data, children } = $props();
 
-	let path = $derived(page.url.pathname);
-	let loginHref = $derived(`/auth/login?next=${encodeURIComponent(path + page.url.search)}`);
+	let path = $derived(page.url.pathname.slice(to('').length));
+	let loginHref = $derived(STATIC ? '' : `/auth/login?next=${encodeURIComponent(path + page.url.search)}`);
 
 	// The server sets this on first paint; this keeps it right after saving settings.
 	$effect(() => {
@@ -20,17 +21,19 @@
 
 <header>
 	<div class="inner">
-		<a class="brand" href="/">
+		<a class="brand" href={to('/')}>
 			<Bin mark="check" size={30} />
 			<span>AU Slop Dump</span>
 		</a>
 		<nav aria-label="Main">
-			<a href="/" aria-current={current(path === '/' || path.startsWith('/courses'))}>Courses</a>
-			<a href="/slop" aria-current={current(path.startsWith('/slop'))}>AI slop</a>
-			<a href="/vote" aria-current={current(path === '/vote')}>
+			<a href={to('/')} aria-current={current(path === '/' || path.startsWith('/courses'))}>Courses</a>
+			<a href={to('/slop')} aria-current={current(path.startsWith('/slop'))}>AI slop</a>
+			<a href={voteUrl} aria-current={current(path === '/vote')}>
 				Vote{#await data.pending then n}{#if n}<span class="count">{n > 99 ? '99+' : n}</span>{/if}{/await}
 			</a>
-			<a href="/settings" aria-current={current(path === '/settings')}>Settings</a>
+			{#if !STATIC}
+				<a href="/settings" aria-current={current(path === '/settings')}>Settings</a>
+			{/if}
 		</nav>
 		{#if data.user}
 			<a class="who small" href="/settings">
@@ -39,7 +42,7 @@
 				{/if}
 				<span>{data.user.login}</span>
 			</a>
-		{:else}
+		{:else if !STATIC}
 			<!-- Reload: the target is a server redirect to GitHub, not a page. -->
 			<a class="btn signin" href={loginHref} data-sveltekit-reload data-sveltekit-preload-data="off">
 				<Icon name="github" size={18} /> Sign in
@@ -55,6 +58,11 @@
 		Made by students, not affiliated with Aarhus University. Nothing here is checked by teachers, and
 		AI answers can be wrong even when voted useful.
 	</p>
+	{#if STATIC}
+		<p>
+			This is a read-only copy. Votes are cast on GitHub and usually show up here within half an hour.
+		</p>
+	{/if}
 	<p>
 		Modelled on <a href="https://github.com/cartabinaria/dynamik">dynamik</a> by CartaBinaria, Bologna.
 	</p>

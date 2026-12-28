@@ -3,12 +3,16 @@ import { courseName } from '#lib/catalog.ts';
 import { explain, hub } from '#lib/server/app.ts';
 import { renderMarkdown } from '#lib/server/markdown.ts';
 import { isAuthor, isRanked } from '#lib/server/slop.ts';
-import type { Actions, PageServerLoad } from './$types';
+import { STATIC } from '#lib/site.ts';
+import type { Actions, EntryGenerator, PageServerLoad } from './$types';
 
 function stop(e: unknown): never {
 	const { status, message } = explain(e);
 	error(status, message);
 }
+
+export const entries: EntryGenerator = async () =>
+	STATIC ? (await hub.all()).map((s) => ({ id: s.id })) : [];
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const found = await hub.find(params.id).catch(stop);
@@ -24,7 +28,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	};
 };
 
-export const actions: Actions = {
+export const actions: Actions = STATIC ? (undefined as never) : {
 	vote: async ({ params, locals, request }) => {
 		if (!locals.user) redirect(303, `/auth/login?next=/slop/${params.id}`);
 		const raw = (await request.formData()).get('value');

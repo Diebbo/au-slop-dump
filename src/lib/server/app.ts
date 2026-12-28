@@ -9,6 +9,7 @@ import {
 } from '$app/env/private';
 import config from '../../../plugin/config.json' with { type: 'json' };
 import { TEACHINGS } from '../catalog.ts';
+import { STATIC } from '../site.ts';
 import { createHub, GitHubError } from './hub.ts';
 import type { Slop } from './slop.ts';
 
@@ -33,6 +34,7 @@ export async function slopOrNull(): Promise<Slop[] | null> {
 	try {
 		return await hub.all();
 	} catch (e) {
+		if (STATIC) throw e; // never publish a copy without entries
 		console.error('Entries could not be loaded:', e instanceof Error ? e.message : e);
 		return null;
 	}

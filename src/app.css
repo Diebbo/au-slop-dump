@@ -322,3 +322,7 @@ textarea {
 		animation: none !important;
 	}
 }
+/* Break between words, and let a wide table scroll instead */
+.prose :is(th, td) {
+	overflow-wrap: normal;
+}

@@ -3,10 +3,12 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import SlopCard from '#lib/components/SlopCard.svelte';
 	import { VOTES_TO_RANK } from '#lib/rank.ts';
+	import { addSlop, STATIC, to, voteUrl } from '#lib/site.ts';
 
 	let { data } = $props();
 
 	let query = $state('');
+	let degree = $derived(data.degree);
 	let words = $derived(query.toLowerCase().split(/\s+/).filter(Boolean));
 	let matches = $derived(
 		Object.keys(data.courses).filter((url) =>
@@ -29,7 +31,7 @@
 	<ul class="courses">
 		{#each urls as url (url)}
 			<li>
-				<a href="/courses/{url}">
+				<a href={to(`/courses/${url}`)}>
 					<span>{data.courses[url].name}</span>
 					{#if data.courses[url].slop}
 						<span class="n" title="AI answers">{data.courses[url].slop}</span>
@@ -45,12 +47,13 @@
 		<div class="pitch">
 			<h1>Keep the good slop. Bin the rest.</h1>
 			<p>
-				Students in Aarhus post what a chatbot told them. You swipe: useful or unreadable. After
-				{VOTES_TO_RANK} votes it joins the ranking.
+				Students in Aarhus post what a chatbot told them. You
+				{STATIC ? 'vote on GitHub' : 'swipe'}: useful or unreadable. After {VOTES_TO_RANK} votes it joins
+				the ranking.
 			</p>
 			<div class="go">
-				<a class="btn signal" href="/vote">Start sorting</a>
-				<a class="btn ghost" href="/slop/new">Add an AI answer</a>
+				<a class="btn signal" href={voteUrl}>Start sorting</a>
+				<a class="btn ghost" href={addSlop()}>Add an AI answer</a>
 			</div>
 		</div>
 		{#if pile.length}
@@ -88,13 +91,16 @@
 		<nav class="chips" aria-label="Degree">
 			{#each data.degrees as d (d.id)}
 				<a
-					href="/?degree={d.id}"
-					data-sveltekit-noscroll
-					aria-current={d.id === data.degree ? 'true' : undefined}>{d.name}</a
+					href={to(`/?degree=${d.id}`)}
+					onclick={(e) => {
+						e.preventDefault();
+						degree = d.id;
+					}}
+					aria-current={d.id === degree ? 'true' : undefined}>{d.name}</a
 				>
 			{/each}
 		</nav>
-		{#each data.groups as g (g.mandatory)}
+		{#each data.degrees.find((d) => d.id === degree)?.groups ?? [] as g (g.mandatory)}
 			{#if !g.mandatory}<h3 class="muted">Supplementary</h3>{/if}
 			{@render courseList(g.courses)}
 		{/each}
@@ -104,7 +110,7 @@
 <section aria-labelledby="top">
 	<div class="head">
 		<h2 id="top">Most useful slop</h2>
-		{#if data.top?.length}<a href="/slop">See the whole ranking</a>{/if}
+		{#if data.top?.length}<a href={to('/slop')}>See the whole ranking</a>{/if}
 	</div>
 	{#if !data.top}
 		<p class="panel empty">The entries could not be loaded from GitHub.</p>
@@ -117,7 +123,7 @@
 			<Icon name="exam" size={30} />
 			<p>
 				Nothing has been voted useful yet.
-				<a href="/slop?sort=waiting">See what is waiting</a>
+				<a href={to('/slop?sort=waiting')}>See what is waiting</a>
 			</p>
 		</div>
 	{/if}

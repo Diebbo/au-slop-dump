@@ -1,18 +1,28 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import SlopCard from '#lib/components/SlopCard.svelte';
 	import { KINDS, SORTS } from '#lib/kinds.ts';
 	import { VOTES_TO_RANK } from '#lib/rank.ts';
+	import { PAGE_SIZE, parseFilter, select } from '#lib/select.ts';
+	import { addSlop, STATIC, to } from '#lib/site.ts';
 
 	let { data } = $props();
-	let f = $derived(data.filter);
+	// In the read-only copy the address is only known in the browser.
+	let started = $state(false);
+	onMount(() => {
+		started = true;
+	});
+	let f = $derived(started && data.everything ? parseFilter(page.url.searchParams) : data.filter);
+	let list = $derived(started && data.everything ? select(data.everything, f) : data);
 
 	function link(change: Record<string, string | number | null>) {
 		const q = new URLSearchParams();
 		for (const [k, v] of Object.entries({ ...f, page: 1, ...change })) {
 			if (v && !(k === 'sort' && v === 'top') && !(k === 'page' && v === 1)) q.set(k, String(v));
 		}
-		return q.size ? `/slop?${q}` : '/slop';
+		return to(q.size ? `/slop?${q}` : '/slop');
 	}
 </script>
 
@@ -20,7 +30,7 @@
 
 <div class="title">
 	<h1>AI slop</h1>
-	<a class="btn primary" href="/slop/new{f.course ? `?course=${f.course}` : ''}">Add an AI answer</a>
+	<a class="btn primary" href={addSlop(f.course)}>Add an AI answer</a>
 </div>
 
 <!-- Works as a plain GET form; with JavaScript it applies on change. -->
@@ -59,17 +69,21 @@
 {#if f.sort === 'waiting'}
 	<p class="muted note">
 		These are draft pull requests. Each one joins the ranking after {VOTES_TO_RANK} votes.
-		<a href="/vote">Help sort them</a>
+		{#if STATIC}
+			Open one to vote on it.
+		{:else}
+			<a href="/vote">Help sort them</a>
+		{/if}
 	</p>
 {/if}
 
-{#if data.items.length}
+{#if list.items.length}
 	<ul class="cards">
-		{#each data.items as s, i (s.id)}
+		{#each list.items as s, i (s.id)}
 			<li>
 				<SlopCard
 					slop={s}
-					rank={f.sort === 'top' && !f.course && !f.kind ? (f.page - 1) * data.pageSize + i + 1 : null}
+					rank={f.sort === 'top' && !f.course && !f.kind ? (f.page - 1) * PAGE_SIZE + i + 1 : null}
 					showCourse={!f.course}
 				/>
 			</li>
@@ -85,10 +99,10 @@
 	</p>
 {/if}
 
-{#if f.page > 1 || data.hasMore}
+{#if f.page > 1 || list.hasMore}
 	<div class="pages">
 		{#if f.page > 1}<a class="btn" href={link({ page: f.page - 1 })}>Previous</a>{/if}
-		{#if data.hasMore}<a class="btn" href={link({ page: f.page + 1 })}>Next</a>{/if}
+		{#if list.hasMore}<a class="btn" href={link({ page: f.page + 1 })}>Next</a>{/if}
 	</div>
 {/if}
 

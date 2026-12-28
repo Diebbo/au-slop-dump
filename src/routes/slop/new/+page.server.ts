@@ -5,6 +5,8 @@ import { renderMarkdown } from '#lib/server/markdown.ts';
 import { LIMITS, validateCard, type Card } from '../../../../plugin/scripts/card.mjs';
 import type { Actions, PageServerLoad } from './$types';
 
+export const prerender = false; // needs an account, so it is not in the GitHub Pages copy
+
 export const load: PageServerLoad = ({ locals, url }) => {
 	if (!locals.user) redirect(302, `/auth/login?next=${encodeURIComponent(url.pathname + url.search)}`);
 	return {

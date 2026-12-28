@@ -3,6 +3,7 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import Tally from '#lib/components/Tally.svelte';
 	import { KINDS } from '#lib/kinds.ts';
+	import { STATIC, to } from '#lib/site.ts';
 
 	let { data, form } = $props();
 	let s = $derived(data.slop);
@@ -20,8 +21,8 @@
 
 <div class="narrow">
 	<nav class="small" aria-label="Breadcrumb">
-		<a href="/slop">AI slop</a> <span class="muted">/</span>
-		<a href="/courses/{s.course}">{s.courseName}</a>
+		<a href={to('/slop')}>AI slop</a> <span class="muted">/</span>
+		<a href={to(`/courses/${s.course}`)}>{s.courseName}</a>
 	</nav>
 
 	<header style:background="var(--{s.kind})">
@@ -38,7 +39,10 @@
 
 	<div class="panel verdict">
 		<Tally useful={s.useful} unreadable={s.unreadable} ranked={s.ranked} />
-		{#if data.own}
+		{#if STATIC}
+			<a class="btn primary" href={s.url}><Icon name="github" size={18} /> Vote on GitHub</a>
+			<p class="muted small how">React to the pull request with 👍 if it is useful or 👎 if it is unreadable.</p>
+		{:else if data.own}
 			<p class="muted small">You posted this, so others decide.</p>
 		{:else}
 			<form method="POST" action="?/vote" {@attach enhance()}>
@@ -112,6 +116,9 @@
 	}
 	.verdict :global(.tally) {
 		flex: 1 1 14rem;
+	}
+	.how {
+		flex-basis: 100%;
 	}
 	.verdict {
 		border-top: 0;

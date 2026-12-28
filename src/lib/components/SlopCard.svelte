@@ -4,6 +4,7 @@
 	import type { SlopSummary } from '#lib/server/slop.ts';
 	import Icon from './Icon.svelte';
 	import Tally from './Tally.svelte';
+	import { to } from '#lib/site.ts';
 
 	let {
 		slop: s,
@@ -19,7 +20,7 @@
 		{#if rank}<strong title="Place in the ranking">{rank}</strong>{/if}
 	</div>
 	<div class="text">
-		<h3><a href="/slop/{s.id}">{s.title}</a></h3>
+		<h3><a href={to(`/slop/${s.id}`)}>{s.title}</a></h3>
 		{#if showCourse}<p class="muted small">{courseName(s.course)}</p>{/if}
 		<p class="asked">{s.asked}</p>
 	</div>

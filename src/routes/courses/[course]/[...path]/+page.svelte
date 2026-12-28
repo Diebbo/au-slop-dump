@@ -3,6 +3,7 @@
 	import SlopCard from '#lib/components/SlopCard.svelte';
 	import { isDone, toggleDone } from '#lib/done.svelte.ts';
 	import type { Entry } from '#lib/server/materials.ts';
+	import { addSlop, to } from '#lib/site.ts';
 
 	let { data } = $props();
 
@@ -13,7 +14,9 @@
 		query = '';
 		index = [];
 		let stale = false;
-		if (data.file === null) data.index?.then((i: Entry[]) => !stale && (index = i));
+		if (data.file === null) {
+			Promise.resolve(data.index).then((i: Entry[] = []) => !stale && (index = i));
+		}
 		return () => (stale = true);
 	});
 
@@ -27,7 +30,7 @@
 	);
 
 	const href = (path: string) =>
-		`/courses/${data.course.url}/${path.split('/').map(encodeURIComponent).join('/')}`;
+		to(`/courses/${data.course.url}/${path.split('/').map(encodeURIComponent).join('/')}`);
 	const date = (iso: string) =>
 		new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 	const id = (e: Entry) => `${data.course.url}/${e.path}`;
@@ -37,9 +40,9 @@
 <svelte:head><title>{title} | AU Slop Dump</title></svelte:head>
 
 <nav class="crumbs small" aria-label="Breadcrumb">
-	<a href="/">Courses</a>
+	<a href={to('/')}>Courses</a>
 	{#if crumbs.length}
-		<span>/</span> <a href="/courses/{data.course.url}">{data.course.name}</a>
+		<span>/</span> <a href={to(`/courses/${data.course.url}`)}>{data.course.name}</a>
 	{/if}
 	{#each crumbs.slice(0, -1) as c, i (i)}
 		<span>/</span> <a href={href(crumbs.slice(0, i + 1).join('/'))}>{c}</a>
@@ -122,7 +125,7 @@
 				<div class="head">
 					<h2 id="slop">AI slop</h2>
 					{#if data.slopCount > (data.slop?.length ?? 0)}
-						<a href="/slop?course={data.course.url}{data.slop?.length ? '' : '&sort=waiting'}">See all {data.slopCount}</a>
+						<a href={to(`/slop?course=${data.course.url}${data.slop?.length ? '' : '&sort=waiting'}`)}>See all {data.slopCount}</a>
 					{/if}
 				</div>
 				{#if !data.slop}
@@ -136,7 +139,7 @@
 							? 'The AI answers for this course are still waiting for votes.'
 							: 'No AI answers for this course yet.'}</p>
 				{/if}
-				<a class="btn" href="/slop/new?course={data.course.url}">Add an AI answer</a>
+				<a class="btn" href={addSlop(data.course.url)}>Add an AI answer</a>
 			</section>
 		{/if}
 	</div>
