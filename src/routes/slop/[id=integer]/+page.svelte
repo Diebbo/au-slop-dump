@@ -1,0 +1,152 @@
+<script lang="ts">
+	import { enhance } from '$app/forms';
+	import Icon from '#lib/components/Icon.svelte';
+	import Sign from '#lib/components/Sign.svelte';
+	import Tally from '#lib/components/Tally.svelte';
+	import { KINDS } from '#lib/kinds.ts';
+
+	let { data, form } = $props();
+	let s = $derived(data.slop);
+	let date = $derived(
+		new Date(s.createdAt).toLocaleDateString('en-GB', {
+			day: 'numeric',
+			month: 'long',
+			year: 'numeric',
+			timeZone: 'Europe/Copenhagen'
+		})
+	);
+</script>
+
+<svelte:head><title>{s.title} | AU Slop Dump</title></svelte:head>
+
+<div class="narrow">
+	<nav class="small" aria-label="Breadcrumb">
+		<a href="/slop">AI slop</a> <span class="muted">/</span>
+		<a href="/courses/{s.course}">{s.courseName}</a>
+	</nav>
+
+	<header>
+		<Sign kind={s.kind} size={56} />
+		<div>
+			<h1>{s.title}</h1>
+			<p class="muted small">
+				{KINDS[s.kind]} by {s.model}, posted by
+				<a href="https://github.com/{s.author}">{s.author}</a> on {date}.
+				{s.merged ? 'Kept in the collection.' : 'Not in the collection yet.'}
+			</p>
+		</div>
+	</header>
+
+	<div class="panel verdict">
+		<Tally useful={s.useful} unreadable={s.unreadable} />
+		{#if data.own}
+			<p class="muted small">You posted this, so others decide.</p>
+		{:else}
+			<form method="POST" action="?/vote" {@attach enhance()}>
+				<button
+					class={['btn', { on: data.mine === -1 }]}
+					style:--c="var(--unreadable)"
+					name="value"
+					value={data.mine === -1 ? 'none' : '-1'}
+					aria-pressed={data.mine === -1}><Icon name="cross" size={18} /> Unreadable</button
+				>
+				<button
+					class={['btn', { on: data.mine === 1 }]}
+					style:--c="var(--useful)"
+					name="value"
+					value={data.mine === 1 ? 'none' : '1'}
+					aria-pressed={data.mine === 1}><Icon name="check" size={18} /> Useful</button
+				>
+			</form>
+		{/if}
+		{#if form?.error}<p class="error small" role="alert">{form.error}</p>{/if}
+	</div>
+
+	<section>
+		<h2>Asked</h2>
+		<p class="prompt">{s.prompt}</p>
+	</section>
+	<section>
+		<h2>Answered</h2>
+		<article class="panel prose">{@html s.html}</article>
+	</section>
+
+	<div class="foot">
+		<p>
+			<a href={s.url}>Discuss on GitHub</a>
+			{#if s.sourceUrl}
+				<a href={s.sourceUrl} rel="nofollow noopener noreferrer">Open the original chat</a>
+			{/if}
+		</p>
+		{#if data.own && !s.merged}
+			<form
+				method="POST"
+				action="?/withdraw"
+				{@attach enhance(({ cancel }) => {
+					if (!confirm('Withdraw this entry? Its pull request will be closed.')) cancel();
+				})}
+			>
+				<button class="btn danger"><Icon name="bin" size={18} /> Withdraw entry</button>
+			</form>
+		{/if}
+	</div>
+</div>
+
+<style>
+	header {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: 1rem;
+		align-items: start;
+		margin: 0.8rem 0 1.4rem;
+	}
+	h1 {
+		font-size: clamp(1.4rem, 3.5vw, 1.9rem);
+		overflow-wrap: anywhere;
+		margin-bottom: 0.3rem;
+	}
+	.verdict {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.8rem 1.5rem;
+		padding: 0.9rem 1rem;
+	}
+	.verdict form {
+		display: flex;
+		gap: 0.5rem;
+	}
+	.on {
+		background: var(--c);
+		border-color: var(--c);
+		color: var(--on-sign);
+	}
+	section {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.6rem;
+		margin-top: 1.8rem;
+	}
+	.prompt {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+	article {
+		max-width: none;
+		padding: 1.2rem;
+	}
+	.foot p {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.2rem;
+	}
+	.foot {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-top: 1.5rem;
+	}
+</style>

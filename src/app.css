@@ -1,0 +1,277 @@
+@import '@fontsource-variable/overpass';
+@import 'katex/dist/katex.min.css';
+
+:root {
+	color-scheme: light;
+	--bg: #eef1f3;
+	--surface: #ffffff;
+	--sunken: #e3e8eb;
+	--ink: #17212a;
+	--muted: #53616c;
+	--line: #cbd3d9;
+	--link: #175a9e;
+	--useful: #1c7440;
+	--unreadable: #b93222;
+	--on-sign: #ffffff;
+	/* One colour per kind, after the solid labels on Danish recycling bins */
+	--notes: #1c62a8;
+	--solution: #7a3b94;
+	--explanation: #0a7277;
+	--cheatsheet: #a8500b;
+	--exam: #4c565e;
+	--other: #2b2f33;
+	--radius: 6px;
+}
+[data-theme='dark'] {
+	color-scheme: dark;
+	--bg: #12181d;
+	--surface: #1b242b;
+	--sunken: #0d1215;
+	--ink: #e6ecf0;
+	--muted: #9fadb8;
+	--line: #34414b;
+	--link: #83b9ef;
+	--useful: #2f8f57;
+	--unreadable: #cf4a39;
+	--exam: #66727b;
+	--other: #565e65;
+}
+@media (prefers-color-scheme: dark) {
+	[data-theme='system'] {
+		color-scheme: dark;
+		--bg: #12181d;
+		--surface: #1b242b;
+		--sunken: #0d1215;
+		--ink: #e6ecf0;
+		--muted: #9fadb8;
+		--line: #34414b;
+		--link: #83b9ef;
+		--useful: #2f8f57;
+		--unreadable: #cf4a39;
+		--exam: #66727b;
+		--other: #565e65;
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+body {
+	margin: 0;
+	overflow-x: clip; /* cards fly past the edge when swiped */
+	background: var(--bg);
+	color: var(--ink);
+	font: 400 1rem/1.55 'Overpass Variable', system-ui, sans-serif;
+	-webkit-text-size-adjust: 100%;
+}
+h1,
+h2,
+h3 {
+	line-height: 1.15;
+	text-wrap: balance;
+	margin: 0;
+}
+h1 {
+	font-size: clamp(1.65rem, 4vw, 2.3rem);
+	font-weight: 800;
+	letter-spacing: -0.02em;
+}
+h2 {
+	font-size: 1.25rem;
+	font-weight: 750;
+}
+p {
+	margin: 0;
+}
+a {
+	color: var(--link);
+	text-underline-offset: 0.15em;
+}
+:focus-visible {
+	outline: 3px solid var(--link);
+	outline-offset: 2px;
+}
+button,
+input,
+select,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+main {
+	max-width: 70rem;
+	margin: 0 auto;
+	padding: 2rem 1rem 4rem;
+}
+.narrow {
+	max-width: 44rem;
+	margin-inline: auto;
+}
+.muted {
+	color: var(--muted);
+}
+.small {
+	font-size: 0.875rem;
+}
+.panel {
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+}
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	min-height: 2.75rem;
+	padding: 0.4rem 1rem;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--surface);
+	color: var(--ink);
+	font-weight: 650;
+	white-space: nowrap;
+	text-decoration: none;
+	cursor: pointer;
+}
+.btn:hover {
+	border-color: var(--ink);
+}
+.btn.primary {
+	background: var(--ink);
+	border-color: var(--ink);
+	color: var(--bg);
+}
+.btn.danger {
+	color: var(--unreadable);
+}
+[data-theme='dark'] .btn.danger {
+	color: #f08a7c;
+}
+.btn:disabled {
+	opacity: 0.55;
+	cursor: default;
+}
+.btn.quiet {
+	background: none;
+	border-color: transparent;
+}
+.field {
+	display: grid;
+	gap: 0.3rem;
+}
+.field > span,
+.field > label {
+	font-weight: 650;
+}
+input:not([type='checkbox'], [type='radio']),
+select,
+textarea {
+	width: 100%;
+	min-height: 2.75rem;
+	padding: 0.5rem 0.7rem;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--surface);
+}
+input[type='checkbox'],
+input[type='radio'] {
+	width: 1.15rem;
+	height: 1.15rem;
+	accent-color: var(--link);
+	flex: none;
+}
+textarea {
+	resize: vertical;
+	line-height: 1.5;
+}
+.error {
+	color: var(--unreadable);
+	font-weight: 600;
+}
+[data-theme='dark'] .error {
+	color: #f08a7c;
+}
+@media (prefers-color-scheme: dark) {
+	[data-theme='system'] :is(.error, .btn.danger) {
+		color: #f08a7c;
+	}
+}
+
+/* Rendered markdown, from course files and from chatbots */
+.prose {
+	overflow-wrap: anywhere;
+	max-width: 70ch;
+}
+.prose > * + * {
+	margin-top: 0.9em;
+}
+.prose :is(h1, h2, h3, h4, h5, h6) {
+	font-size: 1.1rem;
+	font-weight: 750;
+	margin-top: 1.5em;
+}
+.prose h1 {
+	font-size: 1.4rem;
+	letter-spacing: -0.01em;
+}
+.prose h2 {
+	font-size: 1.22rem;
+}
+.prose > :first-child {
+	margin-top: 0;
+}
+.prose :is(ul, ol) {
+	padding-left: 1.4rem;
+}
+.prose pre {
+	overflow-x: auto;
+	padding: 0.8rem 1rem;
+	background: var(--sunken);
+	border-radius: var(--radius);
+	font-size: 0.875rem;
+	overflow-wrap: normal;
+}
+.prose code {
+	font-family: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+	font-size: 0.9em;
+}
+.prose :not(pre) > code {
+	background: var(--sunken);
+	padding: 0.1em 0.3em;
+	border-radius: 3px;
+}
+.prose table {
+	display: block;
+	overflow-x: auto;
+	border-collapse: collapse;
+}
+.prose :is(th, td) {
+	border: 1px solid var(--line);
+	padding: 0.35rem 0.6rem;
+	text-align: left;
+}
+.prose blockquote {
+	margin-inline: 0;
+	padding-left: 1rem;
+	border-left: 2px solid var(--line);
+	color: var(--muted);
+}
+.prose .math {
+	overflow-x: auto;
+	overflow-y: hidden;
+	padding-block: 0.2rem;
+}
+.prose hr {
+	border: 0;
+	border-top: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	* {
+		transition: none !important;
+		animation: none !important;
+	}
+}

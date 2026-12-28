@@ -1,0 +1,12 @@
+{
+	"name": "au-slop-dump",
+	"description": "Post AI answers from Claude Code to AU Slop Dump",
+	"owner": { "name": "AU Slop Dump" },
+	"plugins": [
+		{
+			"name": "slop-dump",
+			"source": "./plugin",
+			"description": "Post an answer from this session to AU Slop Dump as a pull request"
+		}
+	]
+}

@@ -1,0 +1,266 @@
+[
+	{
+		"name": "3D User Interface",
+		"url": "3d-user-interface"
+	},
+	{
+		"name": "3D-interaktion",
+		"url": "3d-interaktion"
+	},
+	{
+		"name": "Advanced Data Management and Analysis",
+		"url": "advanced-data-management-and-analysis"
+	},
+	{
+		"name": "Advanced Signal Processing",
+		"url": "advanced-signal-processing"
+	},
+	{
+		"name": "Advanced Statistical Learning",
+		"url": "advanced-statistical-learning"
+	},
+	{
+		"name": "Advanced Topics in Artificial Intelligence",
+		"url": "advanced-topics-in-artificial-intelligence"
+	},
+	{
+		"name": "Advanced Topics in Cybersecurity",
+		"url": "advanced-topics-in-cybersecurity"
+	},
+	{
+		"name": "Advanced Topics in Human-Computer Interaction",
+		"url": "advanced-topics-in-human-computer-interaction"
+	},
+	{
+		"name": "Advanced Topics in Programming Language Theory",
+		"url": "advanced-topics-in-programming-language-theory"
+	},
+	{
+		"name": "Advanced Visual Computing: Computational Cameras and Neural Rendering",
+		"url": "advanced-visual-computing-computational-cameras-and-neural-rendering"
+	},
+	{
+		"name": "Algorithmic Model Checking",
+		"url": "algorithmic-model-checking"
+	},
+	{
+		"name": "Algorithms and Data Structures",
+		"url": "algorithms-and-data-structures"
+	},
+	{
+		"name": "Algorithms in Bioinformatics",
+		"url": "algorithms-in-bioinformatics"
+	},
+	{
+		"name": "Algorithms, Incentives, and Data",
+		"url": "algorithms-incentives-and-data"
+	},
+	{
+		"name": "Applications of Internet of Things and Edge Computing",
+		"url": "applications-of-internet-of-things-and-edge-computing"
+	},
+	{
+		"name": "Calculus Alpha",
+		"url": "calculus-alpha"
+	},
+	{
+		"name": "Category Theory",
+		"url": "category-theory"
+	},
+	{
+		"name": "Cluster Analysis",
+		"url": "cluster-analysis"
+	},
+	{
+		"name": "Cognitive Human Factors",
+		"url": "cognitive-human-factors"
+	},
+	{
+		"name": "Compilation",
+		"url": "compilation"
+	},
+	{
+		"name": "Computability and Logic",
+		"url": "computability-and-logic"
+	},
+	{
+		"name": "Computational Geometry: Theory and Experimentation",
+		"url": "computational-geometry-theory-and-experimentation"
+	},
+	{
+		"name": "Computer Architecture, Networks and Operating Systems",
+		"url": "computer-architecture-networks-and-operating-systems"
+	},
+	{
+		"name": "Computer Vision",
+		"url": "computer-vision"
+	},
+	{
+		"name": "Cryptographic Computing",
+		"url": "cryptographic-computing"
+	},
+	{
+		"name": "Cryptologic Protocol Theory",
+		"url": "cryptologic-protocol-theory"
+	},
+	{
+		"name": "Cryptology",
+		"url": "cryptology"
+	},
+	{
+		"name": "Data and Digital Culture",
+		"url": "data-and-digital-culture"
+	},
+	{
+		"name": "Data Mining",
+		"url": "data-mining"
+	},
+	{
+		"name": "Data Science in Bioinformatics",
+		"url": "data-science-in-bioinformatics"
+	},
+	{
+		"name": "Data Visualization",
+		"url": "data-visualization"
+	},
+	{
+		"name": "Deep Learning for Visual Recognition",
+		"url": "deep-learning-for-visual-recognition"
+	},
+	{
+		"name": "Embedded Real Time Systems",
+		"url": "embedded-real-time-systems"
+	},
+	{
+		"name": "Engineering Interactive Technologies",
+		"url": "engineering-interactive-technologies"
+	},
+	{
+		"name": "Formal Software Verification",
+		"url": "formal-software-verification"
+	},
+	{
+		"name": "Foundations of IT Product Design",
+		"url": "foundations-of-it-product-design"
+	},
+	{
+		"name": "Graph Theory 2",
+		"url": "graph-theory-2"
+	},
+	{
+		"name": "Human-Centered AI",
+		"url": "human-centered-ai"
+	},
+	{
+		"name": "Interactivity and Computer Mediation",
+		"url": "interactivity-and-computer-mediation"
+	},
+	{
+		"name": "Introduction to Mathematics and Optimization",
+		"url": "introduction-to-mathematics-and-optimization"
+	},
+	{
+		"name": "Introduction to Programming",
+		"url": "introduction-to-programming"
+	},
+	{
+		"name": "Introductory Algebra 1 + 2",
+		"url": "introductory-algebra-1-2"
+	},
+	{
+		"name": "Introductory Statistics and Data Analysis using Python",
+		"url": "introductory-statistics-and-data-analysis-using-python"
+	},
+	{
+		"name": "Language-based Security",
+		"url": "language-based-security"
+	},
+	{
+		"name": "Large Scale Optimization",
+		"url": "large-scale-optimization"
+	},
+	{
+		"name": "Lyd og interaktion",
+		"url": "lyd-og-interaktion"
+	},
+	{
+		"name": "Machine Learning in Game Theory and Economics",
+		"url": "machine-learning-in-game-theory-and-economics"
+	},
+	{
+		"name": "Mathematical Analysis 1",
+		"url": "mathematical-analysis-1"
+	},
+	{
+		"name": "Mixed Reality User Experiences",
+		"url": "mixed-reality-user-experiences"
+	},
+	{
+		"name": "Modelling and Verification",
+		"url": "modelling-and-verification"
+	},
+	{
+		"name": "Multimodal Interaction",
+		"url": "multimodal-interaction"
+	},
+	{
+		"name": "Natural Language Processing",
+		"url": "natural-language-processing"
+	},
+	{
+		"name": "Physical Computing",
+		"url": "physical-computing"
+	},
+	{
+		"name": "Program Analysis",
+		"url": "program-analysis"
+	},
+	{
+		"name": "Program Logics",
+		"url": "program-logics"
+	},
+	{
+		"name": "Programming Languages",
+		"url": "programming-languages"
+	},
+	{
+		"name": "Quantum Information Processing",
+		"url": "quantum-information-processing"
+	},
+	{
+		"name": "Randomized Algorithms",
+		"url": "randomized-algorithms"
+	},
+	{
+		"name": "Reinforcement Learning",
+		"url": "reinforcement-learning"
+	},
+	{
+		"name": "Statistical Inference for High Dimensional Data",
+		"url": "statistical-inference-for-high-dimensional-data"
+	},
+	{
+		"name": "Succinct Proof Systems",
+		"url": "succinct-proof-systems"
+	},
+	{
+		"name": "Systems Security",
+		"url": "systems-security"
+	},
+	{
+		"name": "Theoretical Foundations of Machine Learning",
+		"url": "theoretical-foundations-of-machine-learning"
+	},
+	{
+		"name": "Theory of Algorithms and Computational Complexity",
+		"url": "theory-of-algorithms-and-computational-complexity"
+	},
+	{
+		"name": "Visual Computing for Immersive and Computational Displays",
+		"url": "visual-computing-for-immersive-and-computational-displays"
+	},
+	{
+		"name": "Visual Computing: Interactive Computer Graphics and Vision",
+		"url": "visual-computing-interactive-computer-graphics-and-vision"
+	}
+]

@@ -1,0 +1,393 @@
+[
+	{
+		"id": "computer-science",
+		"name": "Computer Science (BSc)",
+		"icon": "CS",
+		"teachings": [
+			{
+				"name": "introduction-to-programming",
+				"year": 1,
+				"mandatory": true
+			},
+			{
+				"name": "algorithms-and-data-structures",
+				"year": 1,
+				"mandatory": true
+			},
+			{
+				"name": "introduction-to-mathematics-and-optimization",
+				"year": 1,
+				"mandatory": true
+			},
+			{
+				"name": "computer-architecture-networks-and-operating-systems",
+				"year": 1,
+				"mandatory": true
+			},
+			{
+				"name": "programming-languages",
+				"year": 1,
+				"mandatory": true
+			},
+			{
+				"name": "computability-and-logic",
+				"year": 1,
+				"mandatory": true
+			}
+		]
+	},
+	{
+		"id": "it-product-development",
+		"name": "IT Product Development (BSc)",
+		"icon": "IT",
+		"teachings": [
+			{
+				"name": "foundations-of-it-product-design",
+				"year": 1,
+				"mandatory": true
+			},
+			{
+				"name": "introduction-to-programming",
+				"year": 1,
+				"mandatory": true
+			},
+			{
+				"name": "calculus-alpha",
+				"year": 1,
+				"mandatory": true
+			},
+			{
+				"name": "physical-computing",
+				"year": 1,
+				"mandatory": true
+			},
+			{
+				"name": "computer-architecture-networks-and-operating-systems",
+				"year": 1,
+				"mandatory": true
+			},
+			{
+				"name": "applications-of-internet-of-things-and-edge-computing",
+				"year": 1,
+				"mandatory": true
+			},
+			{
+				"name": "introductory-statistics-and-data-analysis-using-python",
+				"year": 1,
+				"mandatory": true
+			}
+		]
+	},
+	{
+		"id": "msc-artificial-intelligence",
+		"name": "Artificial Intelligence (MSc)",
+		"icon": "AI",
+		"teachings": [
+			{
+				"name": "advanced-topics-in-artificial-intelligence",
+				"mandatory": true
+			},
+			{
+				"name": "cluster-analysis",
+				"mandatory": true
+			},
+			{
+				"name": "data-visualization",
+				"mandatory": true
+			},
+			{
+				"name": "data-mining",
+				"mandatory": true
+			},
+			{
+				"name": "deep-learning-for-visual-recognition",
+				"mandatory": true
+			},
+			{
+				"name": "randomized-algorithms",
+				"mandatory": true
+			},
+			{
+				"name": "advanced-data-management-and-analysis",
+				"mandatory": true
+			},
+			{
+				"name": "human-centered-ai",
+				"mandatory": true
+			},
+			{
+				"name": "algorithms-incentives-and-data",
+				"mandatory": true
+			},
+			{
+				"name": "machine-learning-in-game-theory-and-economics",
+				"mandatory": true
+			},
+			{
+				"name": "theoretical-foundations-of-machine-learning",
+				"mandatory": true
+			},
+			{
+				"name": "natural-language-processing",
+				"mandatory": true
+			},
+			{
+				"name": "data-science-in-bioinformatics",
+				"mandatory": false
+			},
+			{
+				"name": "mixed-reality-user-experiences",
+				"mandatory": false
+			},
+			{
+				"name": "reinforcement-learning",
+				"mandatory": false
+			},
+			{
+				"name": "algorithms-in-bioinformatics",
+				"mandatory": false
+			},
+			{
+				"name": "advanced-signal-processing",
+				"mandatory": false
+			},
+			{
+				"name": "computer-vision",
+				"mandatory": false
+			},
+			{
+				"name": "advanced-statistical-learning",
+				"mandatory": false
+			},
+			{
+				"name": "large-scale-optimization",
+				"mandatory": false
+			},
+			{
+				"name": "statistical-inference-for-high-dimensional-data",
+				"mandatory": false
+			}
+		]
+	},
+	{
+		"id": "msc-cybersecurity",
+		"name": "Cybersecurity (MSc)",
+		"icon": "SEC",
+		"teachings": [
+			{
+				"name": "advanced-topics-in-cybersecurity",
+				"mandatory": true
+			},
+			{
+				"name": "cryptologic-protocol-theory",
+				"mandatory": true
+			},
+			{
+				"name": "cryptographic-computing",
+				"mandatory": true
+			},
+			{
+				"name": "systems-security",
+				"mandatory": true
+			},
+			{
+				"name": "cryptology",
+				"mandatory": true
+			},
+			{
+				"name": "language-based-security",
+				"mandatory": true
+			},
+			{
+				"name": "formal-software-verification",
+				"mandatory": true
+			},
+			{
+				"name": "program-analysis",
+				"mandatory": true
+			},
+			{
+				"name": "quantum-information-processing",
+				"mandatory": true
+			},
+			{
+				"name": "succinct-proof-systems",
+				"mandatory": true
+			},
+			{
+				"name": "program-logics",
+				"mandatory": false
+			},
+			{
+				"name": "algorithmic-model-checking",
+				"mandatory": false
+			},
+			{
+				"name": "advanced-topics-in-programming-language-theory",
+				"mandatory": false
+			},
+			{
+				"name": "introductory-algebra-1-2",
+				"mandatory": false
+			}
+		]
+	},
+	{
+		"id": "msc-human-computer-interaction",
+		"name": "Human-Computer Interaction (MSc)",
+		"icon": "HCI",
+		"teachings": [
+			{
+				"name": "interactivity-and-computer-mediation",
+				"mandatory": true
+			},
+			{
+				"name": "human-centered-ai",
+				"mandatory": true
+			},
+			{
+				"name": "multimodal-interaction",
+				"mandatory": true
+			},
+			{
+				"name": "mixed-reality-user-experiences",
+				"mandatory": true
+			},
+			{
+				"name": "data-visualization",
+				"mandatory": true
+			},
+			{
+				"name": "visual-computing-for-immersive-and-computational-displays",
+				"mandatory": true
+			},
+			{
+				"name": "engineering-interactive-technologies",
+				"mandatory": true
+			},
+			{
+				"name": "deep-learning-for-visual-recognition",
+				"mandatory": true
+			},
+			{
+				"name": "advanced-topics-in-human-computer-interaction",
+				"mandatory": true
+			},
+			{
+				"name": "visual-computing-interactive-computer-graphics-and-vision",
+				"mandatory": true
+			},
+			{
+				"name": "3d-user-interface",
+				"mandatory": true
+			},
+			{
+				"name": "advanced-visual-computing-computational-cameras-and-neural-rendering",
+				"mandatory": true
+			},
+			{
+				"name": "data-and-digital-culture",
+				"mandatory": false
+			},
+			{
+				"name": "lyd-og-interaktion",
+				"mandatory": false
+			},
+			{
+				"name": "natural-language-processing",
+				"mandatory": false
+			},
+			{
+				"name": "3d-interaktion",
+				"mandatory": false
+			},
+			{
+				"name": "cognitive-human-factors",
+				"mandatory": false
+			}
+		]
+	},
+	{
+		"id": "msc-software-foundation-and-technology",
+		"name": "Software Foundation and Technology (MSc)",
+		"icon": "SFT",
+		"teachings": [
+			{
+				"name": "advanced-topics-in-programming-language-theory",
+				"mandatory": true
+			},
+			{
+				"name": "algorithmic-model-checking",
+				"mandatory": true
+			},
+			{
+				"name": "formal-software-verification",
+				"mandatory": true
+			},
+			{
+				"name": "language-based-security",
+				"mandatory": true
+			},
+			{
+				"name": "program-analysis",
+				"mandatory": true
+			},
+			{
+				"name": "category-theory",
+				"mandatory": true
+			},
+			{
+				"name": "program-logics",
+				"mandatory": true
+			},
+			{
+				"name": "cryptology",
+				"mandatory": false
+			},
+			{
+				"name": "systems-security",
+				"mandatory": false
+			},
+			{
+				"name": "quantum-information-processing",
+				"mandatory": false
+			},
+			{
+				"name": "modelling-and-verification",
+				"mandatory": false
+			},
+			{
+				"name": "theory-of-algorithms-and-computational-complexity",
+				"mandatory": false
+			},
+			{
+				"name": "computational-geometry-theory-and-experimentation",
+				"mandatory": false
+			},
+			{
+				"name": "algorithms-incentives-and-data",
+				"mandatory": false
+			},
+			{
+				"name": "introductory-algebra-1-2",
+				"mandatory": false
+			},
+			{
+				"name": "mathematical-analysis-1",
+				"mandatory": false
+			},
+			{
+				"name": "graph-theory-2",
+				"mandatory": false
+			},
+			{
+				"name": "embedded-real-time-systems",
+				"mandatory": false
+			},
+			{
+				"name": "compilation",
+				"mandatory": false
+			}
+		]
+	}
+]

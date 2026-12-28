@@ -1,0 +1,35 @@
+{
+	"name": "au-slop-dump",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"license": "AGPL-3.0-or-later",
+	"engines": {
+		"node": ">=22.18"
+	},
+	"imports": {
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"start": "BODY_SIZE_LIMIT=${BODY_SIZE_LIMIT:-12M} node --env-file-if-exists=.env build",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"test": "vitest run",
+		"demo": "node scripts/demo.ts"
+	},
+	"devDependencies": {
+		"@fontsource-variable/overpass": "^6.0.1",
+		"@sveltejs/adapter-node": "^6.0.8",
+		"@sveltejs/kit": "^3.7.0",
+		"@sveltejs/vite-plugin-svelte": "^7.4.0",
+		"@types/node": "^22.20.8",
+		"katex": "^0.19.4",
+		"marked": "^18.4.4",
+		"svelte": "^5.63.0",
+		"svelte-check": "^4.8.2",
+		"typescript": "^6.0.3",
+		"vite": "^8.4.6",
+		"vitest": "^5.1.2"
+	}
+}
