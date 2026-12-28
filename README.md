@@ -12,9 +12,12 @@ Everything lives in one GitHub repository. There is no database.
 | On the site | On GitHub |
 |---|---|
 | A slop entry | A pull request that adds one Markdown card in `slop/<course>/` |
+| Waiting for votes | The pull request is a draft |
+| In the ranking | The pull request is ready for review, or merged |
 | Useful / Unreadable | A 👍 / 👎 reaction on that pull request |
 | Kept in the collection | The pull request is merged |
 | Turned down | The pull request is closed, and the entry disappears from the site |
+| Noise | The pull request has the `noise` label, and is not shown on the site |
 | New material | A pull request that adds files in `materials/<course>/` |
 
 People can vote on the site or directly on GitHub. Signed-in users who have the site open also get up
@@ -85,8 +88,39 @@ To keep material in one repository per course on GitHub Pages like CartaBinaria 
 ## How the ranking works
 
 Entries are sorted by the lower bound of the 95% Wilson interval of their useful share, so 45 of 50 beats
-1 of 1. An entry gets a verdict after three votes. The site does not let people vote on their own entry,
-but it cannot stop them from reacting to their own pull request on GitHub.
+3 of 3. Until an entry has three votes it stays a draft under "Waiting for votes". Change `votesToRank` in
+[plugin/config.json](plugin/config.json) to ask for more. Merged entries are ranked right away. Authors'
+reactions to their own entries are not counted.
+
+## Labels and noise
+
+[A GitHub Action](.github/workflows/triage.yml) labels every pull request, also when the website is
+offline. It runs when a pull request changes, and about every 15 minutes to pick up votes cast on GitHub.
+
+| Label | Meaning |
+|---|---|
+| `slop`, `material`, `code` | What the pull request adds. Only slop is drafted and voted on |
+| `needs votes`, `useful`, `split`, `unreadable` | Where the vote stands |
+| `noise` | Fails a check below, or was flagged by a maintainer |
+| `trusted` | Set by a maintainer to skip the checks |
+
+These count as noise:
+
+- a card in the wrong format, with private details, or with a nearly empty answer
+- a card whose file differs from the pull request description, or that touches other files
+- a copy of an earlier card
+- material outside a course folder, or mixed with other changes
+- a code change without a description, unless a maintainer made it
+- anything beyond 20 pull requests by one person in 24 hours
+
+The Action comments with the reason and takes the label off once the problem is fixed. A `noise` label set
+by a person stays until a person removes it. Nothing is closed automatically.
+
+To see what it would do without changing anything:
+
+```sh
+GITHUB_TOKEN=$(gh auth token --hostname github.com) node scripts/triage.mjs --dry-run
+```
 
 ## Licence
 

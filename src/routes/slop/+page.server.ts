@@ -2,7 +2,7 @@ import { error } from '@sveltejs/kit';
 import { TEACHINGS } from '#lib/catalog.ts';
 import { isKind, isSort } from '#lib/kinds.ts';
 import { slopOrNull } from '#lib/server/app.ts';
-import { listSlop } from '#lib/server/slop.ts';
+import { listSlop, PAGE_SIZE } from '#lib/server/slop.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ url }) => {
@@ -16,6 +16,7 @@ export const load: PageServerLoad = async ({ url }) => {
 	const page = Math.min(10_000, Math.max(1, Math.trunc(Number(q.get('page'))) || 1));
 	return {
 		...listSlop(all, { course, kind, sort, page }),
+		pageSize: PAGE_SIZE,
 		filter: { course, kind: kind as string | null, sort, page },
 		courses: [...TEACHINGS.values()].map(({ url, name }) => ({ url, name }))
 	};

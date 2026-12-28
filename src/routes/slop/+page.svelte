@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import SlopList from '#lib/components/SlopList.svelte';
+	import SlopCard from '#lib/components/SlopCard.svelte';
 	import { KINDS, SORTS } from '#lib/kinds.ts';
+	import { VOTES_TO_RANK } from '#lib/rank.ts';
 
 	let { data } = $props();
 	let f = $derived(data.filter);
@@ -49,17 +50,38 @@
 	<noscript><button class="btn">Filter</button></noscript>
 </form>
 
-<nav class="sorts" aria-label="Sort">
+<nav class="chips" aria-label="Sort">
 	{#each Object.entries(SORTS) as [k, name] (k)}
 		<a href={link({ sort: k })} aria-current={f.sort === k ? 'page' : undefined}>{name}</a>
 	{/each}
 </nav>
 
+{#if f.sort === 'waiting'}
+	<p class="muted note">
+		These are draft pull requests. Each one joins the ranking after {VOTES_TO_RANK} votes.
+		<a href="/vote">Help sort them</a>
+	</p>
+{/if}
+
 {#if data.items.length}
-	<SlopList items={data.items} />
+	<ul class="cards">
+		{#each data.items as s, i (s.id)}
+			<li>
+				<SlopCard
+					slop={s}
+					rank={f.sort === 'top' && !f.course && !f.kind ? (f.page - 1) * data.pageSize + i + 1 : null}
+					showCourse={!f.course}
+				/>
+			</li>
+		{/each}
+	</ul>
 {:else}
 	<p class="panel empty">
-		{f.course || f.kind ? 'Nothing matches these filters.' : 'Nobody has posted anything yet.'}
+		{f.course || f.kind
+			? 'Nothing matches these filters.'
+			: f.sort === 'waiting'
+				? 'Nothing is waiting for votes.'
+				: `Nothing has ${VOTES_TO_RANK} votes yet.`}
 	</p>
 {/if}
 
@@ -85,21 +107,11 @@
 		gap: 1rem;
 		max-width: 44rem;
 	}
-	.sorts {
-		display: flex;
-		gap: 1.3rem;
-		margin: 1.2rem 0 0.7rem;
+	.chips {
+		margin: 1.4rem 0;
 	}
-	.sorts a {
-		padding: 0.4rem 0;
-		border-bottom: 3px solid transparent;
-		color: var(--muted);
-		font-weight: 650;
-		text-decoration: none;
-	}
-	.sorts a[aria-current] {
-		color: var(--ink);
-		border-color: var(--ink);
+	.note {
+		margin-bottom: 1.2rem;
 	}
 	.empty {
 		padding: 1rem;

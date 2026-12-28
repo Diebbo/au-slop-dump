@@ -1,54 +1,83 @@
 <script lang="ts">
-	import { MIN_VOTES, verdict } from '#lib/rank.ts';
-	let { useful, unreadable }: { useful: number; unreadable: number } = $props();
+	import { verdict, VOTES_TO_RANK } from '#lib/rank.ts';
+	let {
+		useful,
+		unreadable,
+		ranked
+	}: { useful: number; unreadable: number; ranked: boolean } = $props();
 
 	const LABEL = {
-		unsorted: 'Not sorted yet',
+		unsorted: 'Kept by a maintainer',
 		useful: 'Useful',
 		unreadable: 'Unreadable',
 		split: 'Split opinion'
 	};
 	let total = $derived(useful + unreadable);
 	let v = $derived(verdict(useful, unreadable));
+	let missing = $derived(VOTES_TO_RANK - total);
 </script>
 
-<span class="tally">
-	<strong class={v}>{LABEL[v]}</strong>
-	<span class="bar" aria-hidden="true">
-		{#if v !== 'unsorted'}
-			<span class="u" style:flex-grow={useful}></span>
-			<span class="n" style:flex-grow={unreadable}></span>
-		{/if}
-	</span>
-	<span class="muted small">
-		{#if v === 'unsorted'}
-			{total} of {MIN_VOTES} votes needed
-		{:else}
-			{useful} of {total} found it useful
-		{/if}
-	</span>
-</span>
+<div class="tally">
+	{#if ranked}
+		<div class="line">
+			<strong>{LABEL[v]}</strong>
+			<span class="muted small">
+				{total ? `${useful} of ${total} found it useful` : 'No votes yet'}
+			</span>
+		</div>
+		<div class="bar" aria-hidden="true">
+			{#if total}
+				<span class="u" style:flex-grow={useful}></span>
+				<span class="n" style:flex-grow={unreadable}></span>
+			{/if}
+		</div>
+	{:else}
+		<!-- How the votes went stays hidden until there are enough, so that early ones do not steer. -->
+		<div class="line">
+			<strong>Waiting for votes</strong>
+			<span class="muted small">{missing} more to be ranked</span>
+		</div>
+		<div class="steps" aria-hidden="true">
+			{#each { length: VOTES_TO_RANK }, i (i)}<span class={{ on: i < total }}></span>{/each}
+		</div>
+	{/if}
+</div>
 
 <style>
 	.tally {
 		display: grid;
-		gap: 0.2rem;
-		width: 11.5rem;
-		line-height: 1.3;
+		gap: 0.45rem;
 	}
-	strong {
-		font-size: 0.95rem;
-	}
-	.unsorted {
-		color: var(--muted);
-		font-weight: 600;
-	}
-	.bar {
+	.line {
 		display: flex;
-		height: 6px;
-		border-radius: 3px;
-		overflow: hidden;
-		background: var(--line);
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 0 0.8rem;
+	}
+	.bar,
+	.steps {
+		display: flex;
+		gap: 3px;
+		height: 9px;
+	}
+	.bar span,
+	.steps span {
+		border-radius: 5px;
+	}
+	.bar:empty,
+	.steps span {
+		border-radius: 5px;
+		background: var(--sunken);
+	}
+	.bar span {
+		flex: 0 1 0;
+	}
+	.steps span {
+		flex: 1;
+	}
+	.steps .on {
+		background: var(--signal);
 	}
 	.u {
 		background: var(--useful);

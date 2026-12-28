@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Icon from '#lib/components/Icon.svelte';
-	import SlopList from '#lib/components/SlopList.svelte';
+	import SlopCard from '#lib/components/SlopCard.svelte';
 	import { isDone, toggleDone } from '#lib/done.svelte.ts';
 	import type { Entry } from '#lib/server/materials.ts';
 
@@ -122,15 +122,19 @@
 				<div class="head">
 					<h2 id="slop">AI slop</h2>
 					{#if data.slopCount > (data.slop?.length ?? 0)}
-						<a href="/slop?course={data.course.url}">See all {data.slopCount}</a>
+						<a href="/slop?course={data.course.url}{data.slop?.length ? '' : '&sort=waiting'}">See all {data.slopCount}</a>
 					{/if}
 				</div>
 				{#if !data.slop}
 					<p class="panel empty">The entries could not be loaded from GitHub.</p>
 				{:else if data.slop.length}
-					<SlopList items={data.slop} showCourse={false} compact />
+					<ul class="cards">
+						{#each data.slop as s (s.id)}<li class="slop"><SlopCard slop={s} showCourse={false} /></li>{/each}
+					</ul>
 				{:else}
-					<p class="panel empty">No AI answers for this course yet.</p>
+					<p class="panel empty">{data.slopCount
+							? 'The AI answers for this course are still waiting for votes.'
+							: 'No AI answers for this course yet.'}</p>
 				{/if}
 				<a class="btn" href="/slop/new?course={data.course.url}">Add an AI answer</a>
 			</section>
@@ -173,30 +177,31 @@
 		align-items: baseline;
 		gap: 1rem;
 	}
-	ul {
+	ul.panel {
 		list-style: none;
 		margin: 0;
 		padding: 0.3rem 0;
 	}
-	li {
+	.panel > li {
 		display: grid;
 		grid-template-columns: 1.25rem minmax(0, 1fr) auto 6.5rem;
 		align-items: center;
 		gap: 0.8rem;
-		padding: 0.45rem 1rem;
+		padding: 0.6rem 1.1rem;
 	}
-	li:hover {
+	.panel > li:hover {
 		background: var(--sunken);
 	}
-	li a {
+	.panel > li a {
+		font-weight: 650;
 		text-decoration: none;
 		overflow-wrap: anywhere;
 	}
-	li a:hover {
+	.panel > li a:hover {
 		text-decoration: underline;
 	}
-	li :global(svg) {
-		color: var(--muted);
+	.panel > li :global(svg) {
+		color: var(--notes);
 	}
 	.done {
 		color: var(--muted);
@@ -244,7 +249,7 @@
 		}
 	}
 	@media (max-width: 36rem) {
-		li {
+		.panel > li {
 			grid-template-columns: 1.25rem minmax(0, 1fr) auto;
 		}
 		.time {

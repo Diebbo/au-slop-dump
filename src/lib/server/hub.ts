@@ -7,7 +7,8 @@ import {
 	type Card
 } from '../../../plugin/scripts/card.mjs';
 import { client, GitHubError, openPullRequest } from '../../../plugin/scripts/github.mjs';
-import { isAuthor, type Slop, type Votes, type VoteValue } from './slop.ts';
+import { ownVotes } from '../../../plugin/scripts/votes.mjs';
+import { isAuthor, isRanked, type Slop, type Votes, type VoteValue } from './slop.ts';
 
 export { GitHubError };
 
@@ -31,12 +32,21 @@ query ($owner: String!, $name: String!, $after: String) {
 		}
 	}
 }`;
-const LIST = PULLS(50, `id url body state createdAt author { __typename login } ${GROUPS}`);
+const LIST = PULLS(
+	50,
+	`id url body state isDraft createdAt author { __typename login } labels(first: 30) { nodes { name } }
+	reactions(first: 100) { nodes { content user { login } } } ${GROUPS}`
+);
 const MINE = PULLS(100, 'reactionGroups { content viewerHasReacted }');
 const REACT = (verb: 'add' | 'remove') => `
 mutation ($subjectId: ID!, $content: ReactionContent!) {
 	${verb}Reaction(input: { subjectId: $subjectId, content: $content }) { ${GROUPS} }
 }`;
+const READY = `
+mutation ($id: ID!) {
+	markPullRequestReadyForReview(input: { pullRequestId: $id }) { clientMutationId }
+}`;
+export const QUERIES = [LIST, MINE, REACT('add'), REACT('remove'), READY];
 
 type Group = { content: string; viewerHasReacted: boolean; reactors?: { totalCount: number } };
 type Pull = {
@@ -45,6 +55,9 @@ type Pull = {
 	url: string;
 	body: string;
 	state: 'OPEN' | 'MERGED';
+	isDraft: boolean;
+	labels: { nodes: { name: string }[] };
+	reactions: { nodes: { content: string; user: { login: string } | null }[] };
 	createdAt: string;
 	author: { __typename: string; login: string } | null;
 	reactionGroups: Group[] | null;
@@ -114,15 +127,21 @@ export function createHub(options: HubOptions) {
 	function toSlop(pull: Pull): Slop | null {
 		const card = parseCard(pull.body);
 		if (!card || !courseExists(card.course) || !isKind(card.kind)) return null;
+		// Set by the triage workflow or by a maintainer.
+		if (pull.labels.nodes.some((l) => l.name === 'noise')) return null;
 		const byBot = pull.author?.__typename === 'Bot';
+		// The author line is only believed when the website itself opened the pull request.
+		const author = (byBot && card.author) || pull.author?.login || 'ghost';
+		const own = ownVotes(pull.reactions.nodes, author);
 		return {
 			id: pull.number,
 			nodeId: pull.id,
 			url: pull.url,
-			// The author line is only believed when the website itself opened the pull request.
-			author: (byBot && card.author) || pull.author?.login || 'ghost',
+			author,
 			byBot,
 			merged: pull.state === 'MERGED',
+			draft: pull.isDraft,
+			own,
 			course: card.course,
 			kind: card.kind,
 			title: card.title,
@@ -131,8 +150,8 @@ export function createHub(options: HubOptions) {
 			body: card.body,
 			sourceUrl: /^https:\/\//.test(card.sourceUrl) ? card.sourceUrl : null,
 			createdAt: Date.parse(pull.createdAt),
-			useful: count(pull.reactionGroups, 'THUMBS_UP'),
-			unreadable: count(pull.reactionGroups, 'THUMBS_DOWN')
+			useful: count(pull.reactionGroups, 'THUMBS_UP') - own.useful,
+			unreadable: count(pull.reactionGroups, 'THUMBS_DOWN') - own.unreadable
 		};
 	}
 
@@ -208,17 +227,24 @@ export function createHub(options: HubOptions) {
 				const v = { subjectId: slop.nodeId, content: EMOJI[before] };
 				groups = (await gh.graphql(REACT('remove'), v)).removeReaction.reactionGroups;
 			}
-			slop.useful = count(groups, 'THUMBS_UP');
-			slop.unreadable = count(groups, 'THUMBS_DOWN');
+			slop.useful = count(groups, 'THUMBS_UP') - slop.own.useful;
+			slop.unreadable = count(groups, 'THUMBS_DOWN') - slop.own.unreadable;
 			if (value === null) votes.delete(id);
 			else votes.set(id, value);
+			if (slop.draft && isRanked(slop)) {
+				slop.draft = false;
+				// The vote itself is safe by now. If this fails, the triage workflow catches up.
+				await asServer()
+					.then((server) => server.graphql(READY, { id: slop.nodeId }))
+					.catch((e) => console.error(`#${id} could not leave draft:`, e.message));
+			}
 		}
 		return { useful: slop.useful, unreadable: slop.unreadable };
 	}
 
 	async function open(
 		by: Poster,
-		pr: { branch: string; title: string; body: string; message: string; files: { path: string; base64: string }[] }
+		pr: { branch: string; title: string; body: string; message: string; draft?: boolean; files: { path: string; base64: string }[] }
 	) {
 		const { posts } = await load();
 		const mine = (p: { author: string }) => p.author.toLowerCase() === by.login.toLowerCase();
@@ -247,6 +273,7 @@ export function createHub(options: HubOptions) {
 		const opened = await open(by, {
 			branch,
 			title: card.title,
+			draft: true, // until it has enough votes to be ranked
 			body: text,
 			message: `Add ${path}`,
 			files: [{ path, base64: Buffer.from(text).toString('base64') }]
@@ -258,6 +285,9 @@ export function createHub(options: HubOptions) {
 			url: opened.html_url,
 			body: text,
 			state: 'OPEN',
+			isDraft: true,
+			labels: { nodes: [] },
+			reactions: { nodes: [] },
 			createdAt: new Date().toISOString(),
 			author: { __typename: 'Bot', login: by.login },
 			reactionGroups: []

@@ -14,6 +14,10 @@ type Pull = {
 	author: string;
 	createdAt: string;
 	files: Record<string, string>;
+	draft: boolean;
+	association: string;
+	labels: Map<string, string>; // label to who added it last
+	comments: string[];
 	reactions: Map<string, Set<string>>;
 };
 
@@ -28,6 +32,7 @@ export async function startFakeGitHub(port = 0) {
 	const refs = new Map<string, string>(); // "<repo>:<branch>" to commit
 	const forks = new Map<string, number>(); // repo to how many more times it answers "not ready"
 	const log: string[] = [];
+	const labels = new Set<string>();
 
 	const put = (v: unknown) => {
 		const id = sha(v);
@@ -37,8 +42,17 @@ export async function startFakeGitHub(port = 0) {
 	const root = put({ tree: put({ files: {} }), parents: [] });
 	refs.set(`${FAKE_REPO}:main`, root);
 
-	function addPull(p: Omit<Pull, 'number' | 'reactions'>) {
-		const pull = { ...p, number: pulls.length + 1, reactions: new Map() };
+	type NewPull = Pick<Pull, 'title' | 'body' | 'state' | 'author' | 'createdAt' | 'files'> & Partial<Pull>;
+	function addPull(p: NewPull) {
+		const pull: Pull = {
+			draft: false,
+			association: 'NONE',
+			labels: new Map(),
+			comments: [],
+			reactions: new Map(),
+			...p,
+			number: pulls.length + 1
+		};
 		pulls.push(pull);
 		return pull;
 	}
@@ -85,6 +99,20 @@ export async function startFakeGitHub(port = 0) {
 
 		if (path === '/graphql') {
 			const { query, variables: v } = body;
+			if (/markPullRequestReady|convertPullRequest/.test(query)) {
+				if (!canPush(FAKE_REPO)) return [200, { errors: [{ type: 'FORBIDDEN', message: 'Forbidden' }] }];
+				pulls[Number(v.id.slice(3)) - 1].draft = query.includes('convertPullRequest');
+				return [200, { data: {} }];
+			}
+			if (query.includes('refs/pull/')) {
+				const found = [...query.matchAll(/(p(\d+)): object\(expression: "refs\/pull\/\d+\/head:([^"]+)"/g)].map(
+					([, key, n, path]) => {
+						const file = pulls[Number(n) - 1].files[path];
+						return [key, file === undefined ? null : { text: Buffer.from(file, 'base64').toString() }];
+					}
+				);
+				return [200, { data: { repository: Object.fromEntries(found) } }];
+			}
 			if (/(add|remove)Reaction/.test(query)) {
 				const pull = pulls[Number(v.subjectId.slice(3)) - 1];
 				const adding = query.includes('addReaction');
@@ -95,7 +123,8 @@ export async function startFakeGitHub(port = 0) {
 			}
 			const size = Number(/first: (\d+)/.exec(query)![1]);
 			const from = Number(v.after ?? 0);
-			const list = pulls.filter((p) => p.state !== 'CLOSED').reverse();
+			const list = pulls.filter((p) => p.state !== 'CLOSED');
+			if (query.includes('direction: DESC')) list.reverse();
 			const nodes = list.slice(from, from + size).map((p) => ({
 				id: `PR_${p.number}`,
 				number: p.number,
@@ -104,7 +133,25 @@ export async function startFakeGitHub(port = 0) {
 				state: p.state,
 				createdAt: p.createdAt,
 				author: { __typename: p.author === BOT ? 'Bot' : 'User', login: p.author },
-				reactionGroups: groups(p, me)
+				reactionGroups: groups(p, me),
+				isDraft: p.draft,
+				authorAssociation: p.association,
+				labels: { nodes: [...p.labels.keys()].map((name) => ({ name })) },
+				files: {
+					totalCount: Object.keys(p.files).length,
+					nodes: Object.keys(p.files).map((path) => ({ path, changeType: 'ADDED' }))
+				},
+				reactions: {
+					nodes: [...p.reactions].flatMap(([content, who]) =>
+						[...who].map((login) => ({ content, user: { login } }))
+					)
+				},
+				timelineItems: {
+					nodes: [...p.labels].map(([name, by]) => ({
+						label: { name },
+						actor: { __typename: by === BOT ? 'Bot' : 'User' }
+					}))
+				}
 			}));
 			const pageInfo = { hasNextPage: from + size < list.length, endCursor: String(from + size) };
 			return [200, { data: { repository: { pullRequests: { pageInfo, nodes } } } }];
@@ -113,6 +160,19 @@ export async function startFakeGitHub(port = 0) {
 		if (path === `/repos/${FAKE_REPO}/contents/src/config/teachings.json`) {
 			const file = readFileSync(new URL('../src/config/teachings.json', import.meta.url));
 			return [200, { content: file.toString('base64') }];
+		}
+		if (path === `/repos/${FAKE_REPO}/labels`) {
+			if (method === 'GET') return [200, [...labels].map((name) => ({ name }))];
+			labels.add(body.name);
+			return [201, {}];
+		}
+		if ((x = m(/^\/repos\/demo\/slop\/issues\/(\d+)\/(labels|comments)(?:\/(.+))?$/))) {
+			if (!canPush(FAKE_REPO)) return [403, { message: 'Forbidden' }];
+			const p = pulls[Number(x[1]) - 1];
+			if (x[2] === 'comments') p.comments.push(body.body);
+			else if (method === 'POST') for (const l of body.labels) p.labels.set(l, me);
+			else p.labels.delete(decodeURIComponent(x[3]));
+			return [200, []];
 		}
 		if (path === `/repos/${FAKE_REPO}/forks`) {
 			const fork = `${me}/slop`;
@@ -162,6 +222,7 @@ export async function startFakeGitHub(port = 0) {
 				state: 'OPEN',
 				author: me,
 				createdAt: new Date().toISOString(),
+				draft: body.draft === true,
 				files: objects.get(objects.get(commit).tree).files
 			});
 			const url = `https://github.com/${FAKE_REPO}/pull/${p.number}`;

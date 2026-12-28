@@ -79,6 +79,7 @@ export function addDemoEntries(github: FakeGitHub) {
 			state: up > 5 ? 'MERGED' : 'OPEN',
 			author: `demo-${i + 1}`,
 			createdAt: new Date(Date.now() - (ENTRIES.length - i) * 7_200_000).toISOString(),
+			draft: up + down < 3,
 			files: {}
 		});
 		for (let n = 0; n < up + down; n++) {

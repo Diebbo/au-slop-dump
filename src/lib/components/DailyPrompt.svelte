@@ -93,13 +93,13 @@
 		max-height: calc(100dvh - 1.5rem);
 		padding: 1rem;
 		border: 1px solid var(--line);
-		border-radius: 10px;
+		border-radius: 20px;
 		background: var(--bg);
 		color: var(--ink);
 		overflow-x: hidden;
 	}
 	dialog::backdrop {
-		background: rgb(8 14 19 / 0.65);
+		background: rgb(6 20 44 / 0.7);
 	}
 	.top {
 		display: flex;

@@ -1,6 +1,6 @@
 ---
 name: post
-description: Post a question and answer from this session to AU Slop Dump, where Aarhus students vote on whether AI answers are useful or unreadable. Opens a public pull request.
+description: Post a question and answer from this session to AU Slop Dump, where Aarhus students vote on whether AI answers are useful or unreadable. Opens a public draft pull request.
 argument-hint: "[course] [which answer]"
 disable-model-invocation: true
 allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/post.mjs" *) Edit(//tmp/slop-dump/**)
@@ -69,5 +69,5 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/post.mjs" /tmp/slop-dump/${CLAUDE_SESSION_ID
 If it lists problems, fix the card and run it again. If it says the user is not signed in to
 github.com, pass on the command it prints and stop.
 
-Reply with the pull request link, the title and the course, and list anything you replaced with a
-placeholder.
+Reply with the pull request link, the title and the course. Say how many votes it needs to be ranked, and
+list anything you replaced with a placeholder.

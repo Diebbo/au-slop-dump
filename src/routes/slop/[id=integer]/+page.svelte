@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import Icon from '#lib/components/Icon.svelte';
-	import Sign from '#lib/components/Sign.svelte';
 	import Tally from '#lib/components/Tally.svelte';
 	import { KINDS } from '#lib/kinds.ts';
 
@@ -25,20 +24,20 @@
 		<a href="/courses/{s.course}">{s.courseName}</a>
 	</nav>
 
-	<header>
-		<Sign kind={s.kind} size={56} />
+	<header style:background="var(--{s.kind})">
+		<Icon name={s.kind} size={52} />
 		<div>
 			<h1>{s.title}</h1>
-			<p class="muted small">
+			<p class="small">
 				{KINDS[s.kind]} by {s.model}, posted by
 				<a href="https://github.com/{s.author}">{s.author}</a> on {date}.
-				{s.merged ? 'Kept in the collection.' : 'Not in the collection yet.'}
+				{s.merged ? 'Kept in the collection.' : s.ranked ? 'In the ranking.' : 'Not ranked yet.'}
 			</p>
 		</div>
 	</header>
 
 	<div class="panel verdict">
-		<Tally useful={s.useful} unreadable={s.unreadable} />
+		<Tally useful={s.useful} unreadable={s.unreadable} ranked={s.ranked} />
 		{#if data.own}
 			<p class="muted small">You posted this, so others decide.</p>
 		{:else}
@@ -97,21 +96,32 @@
 		display: grid;
 		grid-template-columns: auto minmax(0, 1fr);
 		gap: 1rem;
-		align-items: start;
-		margin: 0.8rem 0 1.4rem;
+		align-items: center;
+		margin: 0.8rem 0 0;
+		padding: 1.5rem;
+		border-radius: 18px 18px 0 0;
+		color: var(--on-sign);
 	}
 	h1 {
 		font-size: clamp(1.4rem, 3.5vw, 1.9rem);
 		overflow-wrap: anywhere;
 		margin-bottom: 0.3rem;
 	}
+	header a {
+		color: inherit;
+	}
+	.verdict :global(.tally) {
+		flex: 1 1 14rem;
+	}
 	.verdict {
+		border-top: 0;
+		border-radius: 0 0 18px 18px;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.8rem 1.5rem;
-		padding: 0.9rem 1rem;
+		padding: 1.1rem 1.5rem;
 	}
 	.verdict form {
 		display: flex;

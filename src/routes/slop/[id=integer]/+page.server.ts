@@ -2,7 +2,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import { courseName } from '#lib/catalog.ts';
 import { explain, hub } from '#lib/server/app.ts';
 import { renderMarkdown } from '#lib/server/markdown.ts';
-import { isAuthor } from '#lib/server/slop.ts';
+import { isAuthor, isRanked } from '#lib/server/slop.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 function stop(e: unknown): never {
@@ -13,12 +13,12 @@ function stop(e: unknown): never {
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const found = await hub.find(params.id).catch(stop);
 	if (!found) error(404, 'This entry does not exist, or it was turned down.');
-	const { body, nodeId, ...slop } = found;
+	const { body, nodeId, own: _, draft, ...slop } = found;
 	const { user } = locals;
 	const own = !!user && isAuthor(found, user.login);
 	const votes = user && !own ? await hub.votesOf(user).catch(() => null) : null;
 	return {
-		slop: { ...slop, courseName: courseName(slop.course), html: renderMarkdown(body) },
+		slop: { ...slop, ranked: isRanked(found), courseName: courseName(slop.course), html: renderMarkdown(body) },
 		mine: votes?.get(slop.id) ?? null,
 		own
 	};

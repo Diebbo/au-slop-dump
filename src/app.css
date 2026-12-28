@@ -3,53 +3,56 @@
 
 :root {
 	color-scheme: light;
-	--bg: #eef1f3;
+	--bg: #edf1f7;
 	--surface: #ffffff;
-	--sunken: #e3e8eb;
-	--ink: #17212a;
-	--muted: #53616c;
-	--line: #cbd3d9;
-	--link: #175a9e;
-	--useful: #1c7440;
-	--unreadable: #b93222;
+	--sunken: #e4e9f1;
+	--ink: #131d2b;
+	--muted: #526073;
+	--line: #cdd6e2;
+	--link: #0a55ad;
+	--brand: #0b57b0;
+	--signal: #ffc833; /* the one call to action, and anything waiting for votes */
+	--on-signal: #1d1600;
+	--useful: #1a7a41;
+	--unreadable: #c52b1c;
 	--on-sign: #ffffff;
-	/* One colour per kind, after the solid labels on Danish recycling bins */
-	--notes: #1c62a8;
-	--solution: #7a3b94;
-	--explanation: #0a7277;
-	--cheatsheet: #a8500b;
-	--exam: #4c565e;
-	--other: #2b2f33;
-	--radius: 6px;
+	/* One colour per kind, like the solid labels on Danish recycling bins */
+	--notes: #0a6cb8;
+	--solution: #8130a6;
+	--explanation: #00766e;
+	--cheatsheet: #b34a00;
+	--exam: #ad1a68;
+	--other: #3c4654;
+	--radius: 10px;
+	--shadow: 0 1px 2px rgb(19 29 43 / 0.12);
+	--lift: 0 10px 26px rgb(19 29 43 / 0.17);
 }
 [data-theme='dark'] {
 	color-scheme: dark;
-	--bg: #12181d;
-	--surface: #1b242b;
-	--sunken: #0d1215;
-	--ink: #e6ecf0;
-	--muted: #9fadb8;
-	--line: #34414b;
-	--link: #83b9ef;
-	--useful: #2f8f57;
-	--unreadable: #cf4a39;
-	--exam: #66727b;
-	--other: #565e65;
+	--bg: #0d131c;
+	--surface: #182130;
+	--sunken: #0a0f16;
+	--ink: #e9eef6;
+	--muted: #a3b0c2;
+	--line: #2d3a4e;
+	--link: #8dbdff;
+	--brand: #164a94;
+	--shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+	--lift: 0 10px 28px rgb(0 0 0 / 0.55);
 }
 @media (prefers-color-scheme: dark) {
 	[data-theme='system'] {
 		color-scheme: dark;
-		--bg: #12181d;
-		--surface: #1b242b;
-		--sunken: #0d1215;
-		--ink: #e6ecf0;
-		--muted: #9fadb8;
-		--line: #34414b;
-		--link: #83b9ef;
-		--useful: #2f8f57;
-		--unreadable: #cf4a39;
-		--exam: #66727b;
-		--other: #565e65;
+		--bg: #0d131c;
+		--surface: #182130;
+		--sunken: #0a0f16;
+		--ink: #e9eef6;
+		--muted: #a3b0c2;
+		--line: #2d3a4e;
+		--link: #8dbdff;
+		--brand: #164a94;
+		--shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+		--lift: 0 10px 28px rgb(0 0 0 / 0.55);
 	}
 }
 
@@ -74,13 +77,14 @@ h3 {
 	margin: 0;
 }
 h1 {
-	font-size: clamp(1.65rem, 4vw, 2.3rem);
-	font-weight: 800;
-	letter-spacing: -0.02em;
+	font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+	font-weight: 900;
+	letter-spacing: -0.03em;
 }
 h2 {
-	font-size: 1.25rem;
-	font-weight: 750;
+	font-size: 1.45rem;
+	font-weight: 850;
+	letter-spacing: -0.015em;
 }
 p {
 	margin: 0;
@@ -101,9 +105,9 @@ textarea {
 	color: inherit;
 }
 main {
-	max-width: 70rem;
+	max-width: 76rem;
 	margin: 0 auto;
-	padding: 2rem 1rem 4rem;
+	padding: 2.5rem 1.25rem 5rem;
 }
 .narrow {
 	max-width: 44rem;
@@ -119,6 +123,41 @@ main {
 	background: var(--surface);
 	border: 1px solid var(--line);
 	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+}
+/* Grid of slop cards */
+.cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+	gap: 1.25rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+/* Small choices in a row: sorting, degrees */
+.chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+.chips a {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	min-height: 2.5rem;
+	padding: 0.3rem 1rem;
+	border-radius: 2rem;
+	background: var(--sunken);
+	color: var(--ink);
+	font-weight: 650;
+	text-decoration: none;
+}
+.chips a:hover {
+	background: var(--line);
+}
+.chips a[aria-current] {
+	background: var(--brand);
+	color: #fff;
 }
 .btn {
 	display: inline-flex;
@@ -140,9 +179,17 @@ main {
 	border-color: var(--ink);
 }
 .btn.primary {
-	background: var(--ink);
-	border-color: var(--ink);
-	color: var(--bg);
+	background: var(--brand);
+	border-color: var(--brand);
+	color: #fff;
+}
+.btn.signal {
+	background: var(--signal);
+	border-color: var(--signal);
+	color: var(--on-signal);
+}
+.btn:is(.primary, .signal):hover {
+	filter: brightness(1.08);
 }
 .btn.danger {
 	color: var(--unreadable);

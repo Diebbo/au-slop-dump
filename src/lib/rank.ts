@@ -1,3 +1,8 @@
+import config from '../../plugin/config.json' with { type: 'json' };
+import { verdict as judge, type Verdict } from '../../plugin/scripts/votes.mjs';
+
+export type { Verdict };
+
 /**
  * Lower bound of the 95% Wilson interval for a proportion. Ranking by this rather than by the raw
  * share keeps a single lucky vote (1 of 1) from beating a well-tested entry (45 of 50).
@@ -13,12 +18,8 @@ export function wilson(positive: number, total: number): number {
 	);
 }
 
-export const MIN_VOTES = 3;
-export type Verdict = 'unsorted' | 'useful' | 'unreadable' | 'split';
+/** A card stays a draft, outside the ranking, until this many people have voted. */
+export const VOTES_TO_RANK = config.votesToRank;
 
-export function verdict(useful: number, unreadable: number): Verdict {
-	const total = useful + unreadable;
-	if (total < MIN_VOTES) return 'unsorted';
-	const share = useful / total;
-	return share >= 0.6 ? 'useful' : share <= 0.4 ? 'unreadable' : 'split';
-}
+export const verdict = (useful: number, unreadable: number): Verdict =>
+	judge(useful, unreadable, VOTES_TO_RANK);

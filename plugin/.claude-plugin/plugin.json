@@ -1,6 +1,6 @@
 {
 	"name": "slop-dump",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Post an answer from this session to AU Slop Dump as a pull request, for other students to vote on",
 	"license": "AGPL-3.0-or-later"
 }

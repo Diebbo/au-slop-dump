@@ -22,7 +22,7 @@
 
 <svelte:head><title>Vote | AU Slop Dump</title></svelte:head>
 
-<div class="narrow">
+<div class={{ narrow: !data.user || finished }}>
 	<h1>Useful or unreadable?</h1>
 	{#if !data.user}
 		<p>
@@ -45,7 +45,8 @@
 
 <style>
 	h1 {
-		margin-bottom: 1rem;
+		margin-bottom: 1.2rem;
+		text-align: center;
 	}
 	p {
 		margin-bottom: 1.2rem;

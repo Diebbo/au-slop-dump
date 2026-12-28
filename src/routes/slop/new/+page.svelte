@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { KINDS } from '#lib/kinds.ts';
+	import { VOTES_TO_RANK } from '#lib/rank.ts';
 
 	let { data, form } = $props();
 
@@ -20,7 +21,7 @@
 	<h1>Add an AI answer</h1>
 	<p class="muted lead">
 		Post what you asked and what came back, good or bad. It opens a public pull request on GitHub,
-		where others vote on whether it is worth reading.
+		where others vote on whether it is worth reading. It joins the ranking after {VOTES_TO_RANK} votes.
 		Leave out personal details and anything from an exam or hand-in that is still open.
 	</p>
 

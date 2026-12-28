@@ -75,7 +75,7 @@ export async function pushTarget(gh, repo) {
  * Commits files to a new branch and opens a pull request.
  * @param {Client} gh
  * @param {{ repo: string, headRepo: string, base: string, branch: string, title: string, body: string,
- *   message: string, files: { path: string, base64: string }[] }} pr
+ *   message: string, draft?: boolean, files: { path: string, base64: string }[] }} pr
  * @returns {Promise<{ number: number, node_id: string, html_url: string }>}
  */
 export async function openPullRequest(gh, pr) {
@@ -98,6 +98,7 @@ export async function openPullRequest(gh, pr) {
 		title: pr.title,
 		body: pr.body,
 		base: pr.base,
+		draft: pr.draft ?? false,
 		head: `${pr.headRepo.split('/')[0]}:${pr.branch}`
 	});
 }

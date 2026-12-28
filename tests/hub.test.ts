@@ -48,7 +48,7 @@ afterEach(() => github.close());
 test('posting opens a pull request as the app and credits the student', async () => {
 	const id = await hub.post(user('ann'), card());
 	const pull = github.pulls[id - 1];
-	expect(pull).toMatchObject({ author: 'slop-app[bot]', title: 'RSA', state: 'OPEN' });
+	expect(pull).toMatchObject({ author: 'slop-app[bot]', title: 'RSA', state: 'OPEN', draft: true });
 	const [[path, base64]] = Object.entries(pull.files);
 	expect(path).toMatch(/^slop\/cryptology\/rsa-\w{6}\.md$/);
 	expect(Buffer.from(base64, 'base64').toString()).toBe(pull.body);
@@ -83,6 +83,23 @@ test('a vote is one reaction by that person, which can be changed and taken back
 	await expect(hub.vote(user('bob'), 99, 1)).rejects.toMatchObject({ status: 404 });
 });
 
+test('the third vote takes a card out of draft, and the author does not count', async () => {
+	const id = await hub.post(user('ann'), card());
+	github.react(id, 'ann', 'THUMBS_UP');
+	hub = newHub();
+	expect(await hub.find(id)).toMatchObject({ useful: 0, draft: true });
+	await hub.vote(user('bob'), id, 1);
+	expect(await hub.vote(user('eve'), id, -1)).toEqual({ useful: 1, unreadable: 1 });
+	expect(github.pulls[0].draft).toBe(true);
+	await hub.vote(user('zoe'), id, 1);
+	expect(github.pulls[0].draft).toBe(false);
+});
+
+test('cards labelled as noise are not on the site', async () => {
+	addPull({ labels: new Map([['noise', 'owner']]) });
+	expect(await hub.all()).toEqual([]);
+});
+
 test('votes cast directly on GitHub count as voted', async () => {
 	const { number: id } = addPull();
 	github.react(id, 'bob', 'THUMBS_DOWN');
@@ -115,6 +132,7 @@ test('material goes into the course folder, and posts of both kinds are limited'
 	const url = await hub.addMaterial(user('ann'), upload);
 	expect(url).toContain('/pull/1');
 	expect(Object.keys(github.pulls[0].files)).toEqual(['materials/cryptology/exams/2025/q 1.pdf']);
+	expect(github.pulls[0].draft).toBe(false); // reviewed, not ranked
 	expect(github.pulls[0].body).not.toContain('@bob');
 	expect(await hub.all()).toEqual([]); // not slop
 
@@ -143,8 +161,8 @@ test('the plugin script posts from a fork, as the student', async () => {
 	await run('eve', '--check', file);
 	expect(github.pulls).toHaveLength(0);
 	const [fork, direct] = await Promise.all([run('eve', file), run('owner', file)]);
-	expect(fork.stdout).toMatch(/^Posted: https:\/\/github\.com\/demo\/slop\/pull\/\d/);
-	expect(direct.stdout).toContain('Posted:');
+	expect(fork.stdout).toMatch(/^Posted as a draft: https:\/\/github\.com\/demo\/slop\/pull\/\d/);
+	expect(direct.stdout).toContain('after 3 votes');
 	expect(github.pulls.map((p) => p.author).sort()).toEqual(['eve', 'owner']);
 	expect(parseCard(github.pulls[0].body)?.author).toBeUndefined();
 	expect(await hub.all()).toHaveLength(2);

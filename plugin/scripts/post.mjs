@@ -66,12 +66,14 @@ async function main() {
 		repo,
 		...(await pushTarget(gh, repo)),
 		branch,
+		draft: true, // until it has enough votes to be ranked
 		title: card.title,
 		body: text,
 		message: `Add ${path}`,
 		files: [{ path, base64: Buffer.from(text).toString('base64') }]
 	});
-	console.log(`Posted: ${pr.html_url}`);
+	console.log(`Posted as a draft: ${pr.html_url}`);
+	console.log(`It joins the ranking after ${config.votesToRank} votes.`);
 }
 
 main().catch((e) => stop(`GitHub refused: ${e.message}`));

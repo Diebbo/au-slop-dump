@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../app.css';
 	import { page } from '$app/state';
+	import Bin from '#lib/components/Bin.svelte';
 	import DailyPrompt from '#lib/components/DailyPrompt.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 
@@ -20,7 +21,7 @@
 <header>
 	<div class="inner">
 		<a class="brand" href="/">
-			<img src="/favicon.svg" alt="" width="30" height="30" />
+			<Bin mark="check" size={30} />
 			<span>AU Slop Dump</span>
 		</a>
 		<nav aria-label="Main">
@@ -65,59 +66,65 @@
 
 <style>
 	header {
-		background: var(--surface);
-		border-bottom: 1px solid var(--line);
+		background: var(--brand);
+		color: #fff;
+	}
+	header :focus-visible {
+		outline-color: var(--signal);
 	}
 	.inner {
 		display: flex;
 		align-items: center;
 		flex-wrap: wrap;
-		gap: 0 1.5rem;
-		max-width: 70rem;
-		min-height: 3.75rem;
+		gap: 0.2rem 1.8rem;
+		max-width: 76rem;
+		min-height: 4.4rem;
 		margin: 0 auto;
-		padding: 0.4rem 1rem 0;
+		padding: 0.6rem 1.25rem;
+	}
+	header a {
+		color: #fff;
+		text-decoration: none;
 	}
 	.brand {
 		display: flex;
 		align-items: center;
 		gap: 0.6rem;
-		color: var(--ink);
-		font-size: 1.15rem;
-		font-weight: 850;
-		letter-spacing: -0.01em;
-		text-decoration: none;
+		font-size: 1.25rem;
+		font-weight: 900;
+		letter-spacing: -0.02em;
+	}
+	.brand :global(svg) {
+		--bin-mark: var(--brand);
 	}
 	nav {
 		display: flex;
-		align-self: stretch;
+		gap: 0.25rem;
 	}
 	nav a {
 		display: flex;
 		align-items: center;
-		gap: 0.4rem;
-		min-height: 2.75rem;
-		padding: 0.2rem 0.75rem;
-		border-bottom: 3px solid transparent;
-		color: var(--muted);
+		gap: 0.45rem;
+		min-height: 2.6rem;
+		padding: 0.2rem 0.95rem;
+		border-radius: 2rem;
 		font-weight: 650;
-		text-decoration: none;
 		white-space: nowrap;
 	}
-	nav a:hover,
-	nav a[aria-current] {
-		color: var(--ink);
+	nav a:hover {
+		background: rgb(255 255 255 / 0.14);
 	}
 	nav a[aria-current] {
-		border-color: var(--ink);
+		background: rgb(255 255 255 / 0.2);
 	}
 	.count {
-		padding: 0.05rem 0.45rem;
+		padding: 0.05rem 0.5rem;
 		border-radius: 1rem;
-		background: var(--unreadable);
-		color: var(--on-sign);
-		font-size: 0.78rem;
-		line-height: 1.4;
+		background: var(--signal);
+		color: var(--on-signal);
+		font-size: 0.8rem;
+		font-weight: 800;
+		line-height: 1.45;
 		font-variant-numeric: tabular-nums;
 	}
 	.who,
@@ -128,22 +135,23 @@
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		color: var(--ink);
 		font-weight: 650;
-		text-decoration: none;
 	}
 	.who img {
 		border-radius: 50%;
 	}
 	.signin {
-		min-height: 2.4rem;
-		margin-bottom: 0.4rem;
-		white-space: nowrap;
+		min-height: 2.5rem;
+		border-color: rgb(255 255 255 / 0.5);
+		background: none;
+	}
+	.signin:hover {
+		border-color: #fff;
 	}
 	footer {
-		max-width: 70rem;
+		max-width: 76rem;
 		margin: 0 auto;
-		padding: 1.2rem 1rem 2.5rem;
+		padding: 1.4rem 1.25rem 3rem;
 		border-top: 1px solid var(--line);
 		display: grid;
 		gap: 0.3rem;
@@ -151,9 +159,13 @@
 	@media (max-width: 46rem) {
 		nav {
 			order: 3;
-			width: calc(100% + 1.5rem);
-			margin-inline: -0.75rem;
+			width: calc(100% + 1rem);
+			margin-inline: -0.5rem;
 			justify-content: space-between;
+			gap: 0;
+		}
+		nav a {
+			padding-inline: 0.7rem;
 		}
 	}
 </style>

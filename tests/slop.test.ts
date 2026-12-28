@@ -12,6 +12,8 @@ const slop = (over: Partial<Slop> = {}): Slop => ({
 	author: 'someone',
 	byBot: false,
 	merged: false,
+	draft: false,
+	own: { useful: 0, unreadable: 0 },
 	course: 'cryptology',
 	kind: 'notes',
 	title: 'T',
@@ -26,14 +28,14 @@ const slop = (over: Partial<Slop> = {}): Slop => ({
 });
 
 test('a well-tested entry outranks a single lucky vote', () => {
-	const lucky = slop({ useful: 1 });
+	const lucky = slop({ useful: 3 });
 	const solid = slop({ useful: 45, unreadable: 5 });
 	const bad = slop({ useful: 1, unreadable: 9 });
-	const fresh = slop();
-	const all = [lucky, solid, bad, fresh];
-	expect(listSlop(all).items.map((s) => s.id)).toEqual([solid, lucky, bad, fresh].map((s) => s.id));
+	const kept = slop({ merged: true }); // accepted by a maintainer before anyone voted
+	const all = [lucky, solid, bad, kept, slop({ useful: 2 })];
+	expect(listSlop(all).items.map((s) => s.id)).toEqual([solid, lucky, bad, kept].map((s) => s.id));
 	expect(listSlop(all, { sort: 'unreadable' }).items[0].id).toBe(bad.id);
-	expect(listSlop(all, { sort: 'new' }).items[0].id).toBe(fresh.id);
+	expect(listSlop(all, { sort: 'new' }).items[0].id).toBe(kept.id);
 	expect(wilson(0, 0)).toBe(0);
 });
 
@@ -46,26 +48,35 @@ test('verdicts need three votes', () => {
 	]);
 });
 
+test('cards wait outside the ranking until they have three votes', () => {
+	const [none, two, three] = [slop(), slop({ useful: 1, unreadable: 1 }), slop({ useful: 3 })];
+	const ids = (sort?: 'waiting') => listSlop([none, two, three], { sort }).items.map((s) => s.id);
+	expect(ids()).toEqual([three.id]);
+	expect(ids('waiting')).toEqual([two.id, none.id]);
+});
+
 test('filters and pages', () => {
-	const all = [slop(), slop(), slop(), slop({ course: 'compilation', kind: 'exam' })];
+	const ranked = { merged: true };
+	const all = [slop(ranked), slop(ranked), slop(ranked), slop({ ...ranked, course: 'compilation', kind: 'exam' })];
 	expect(listSlop(all, { course: 'cryptology' }).items).toHaveLength(3);
 	expect(listSlop(all, { kind: 'exam' }).items).toHaveLength(1);
 	expect(listSlop(all, { limit: 3 })).toMatchObject({ hasMore: true });
 	expect(listSlop(all, { limit: 3, page: 2 })).toMatchObject({ hasMore: false, items: [{}] });
 });
 
-test('the deck leaves out own, voted and skipped entries, and starts with followed courses', () => {
+test('the deck leaves out own, voted and skipped entries; followed courses and nearly ranked cards lead', () => {
 	const own = slop({ author: 'Me' });
 	const [voted, skipped, busy] = [slop(), slop(), slop({ useful: 3 })];
+	const almost = slop({ useful: 2 });
 	const quiet = slop();
 	const followed = slop({ course: 'compilation', useful: 9 });
-	const deck = getDeck([own, voted, skipped, busy, quiet, followed], {
+	const deck = getDeck([own, voted, skipped, busy, quiet, almost, followed], {
 		login: 'me',
 		votes: new Map([[voted.id, 1]]),
 		skips: { [skipped.id]: 1 },
 		courses: ['compilation']
 	});
-	expect(deck.map((s) => s.id)).toEqual([followed.id, quiet.id, busy.id]);
+	expect(deck.map((s) => s.id)).toEqual([followed.id, almost.id, quiet.id, busy.id]);
 });
 
 test('sorting state survives a round trip, junk and time', () => {
